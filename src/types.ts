@@ -13,3 +13,13 @@ export interface Bill {
   savePct: number;
   paysOn: 'Pay' | 'Pay-15' | 'Pay-30';
 }
+
+export type Account = 'Cash' | 'Maribank' | 'PNB' | 'Maya' | 'Lock Funds';
+
+export interface LedgerEntry {
+  date: string;
+  account: Account;
+  jar: string;
+  description: string;
+  amount: number;
+}
