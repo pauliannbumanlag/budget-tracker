@@ -1,4 +1,5 @@
-import type { Account, LedgerEntry } from '../types';
+import type { Account, Bill, Cutoff, LedgerEntry } from '../types';
+import { SPENDABLE_ACCOUNTS } from '../types';
 import { billsForCutoff, getCutoffAmount } from './cutoff';
 
 export function roundMoney(n: number): number {
@@ -14,16 +15,17 @@ export function accountBalance(ledger: LedgerEntry[], account: Account): number 
 }
 
 export function availableFunds(ledger: LedgerEntry[]): number {
-  const accounts: Account[] = ['Cash', 'Maribank', 'PNB', 'Maya'];
-
-  const total = accounts.reduce((sum, account) => sum + accountBalance(ledger, account), 0);
+  const total = SPENDABLE_ACCOUNTS.reduce(
+    (sum, account) => sum + accountBalance(ledger, account),
+    0,
+  );
 
   return roundMoney(total);
 }
 
 export function cutoffTotals(
-  bills: Parameters<typeof billsForCutoff>[0],
-  cutoff: Parameters<typeof billsForCutoff>[1],
+  bills: Bill[],
+  cutoff: Cutoff,
   paid: Record<string, boolean>,
 ) {
   const selectedBills = billsForCutoff(bills, cutoff);
@@ -61,10 +63,10 @@ export function daysLeft(today: string, nextPayday: string): number {
   return Math.max(0, difference);
 }
 
-export function dailyTarget(grind: number, daysLeft: number): number {
-  if (daysLeft <= 0) {
+export function dailyTarget(grind: number, days: number): number {
+  if (days <= 0) {
     return roundMoney(grind);
   }
 
-  return roundMoney(grind / daysLeft);
+  return roundMoney(grind / days);
 }
