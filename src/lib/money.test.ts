@@ -151,12 +151,23 @@ describe('cutoffTotals', () => {
     });
   });
 
-  it('excludes inactive bills', () => {
-    expect(cutoffTotals(bills, '15th', {})).toEqual({
-      total: 10000,
-      paid: 0,
-      remaining: 10000,
-    });
+  it('includes a bill when it becomes active', () => {
+    const inactiveBill: Bill = {
+      name: 'Electricity',
+      amount: 2000,
+      day: 20,
+      method: 'Maya',
+      active: false,
+      type: 'Pay',
+      savePct: 0,
+      paysOn: 'Pay',
+    };
+
+    expect(cutoffTotals([inactiveBill], '15th', {}).total).toBe(0);
+
+    inactiveBill.active = true;
+
+    expect(cutoffTotals([inactiveBill], '15th', {}).total).toBe(2000);
   });
 
   it('includes only bills belonging to the selected cutoff', () => {
@@ -164,6 +175,36 @@ describe('cutoffTotals', () => {
       total: 1500,
       paid: 0,
       remaining: 1500,
+    });
+  });
+
+  it('calculates Split bills according to savePct', () => {
+    const splitBill: Bill = {
+      name: 'Savings',
+      amount: 1000,
+      day: 20,
+      method: 'Cash',
+      active: true,
+      type: 'Split',
+      savePct: 60,
+      paysOn: 'Pay',
+    };
+
+    expect(cutoffTotals([splitBill], '15th', {}).total).toBe(600);
+
+    expect(cutoffTotals([splitBill], '30th', {}).total).toBe(400);
+  });
+
+  it('ignores paid bills outside the selected cutoff', () => {
+    expect(
+      cutoffTotals(bills, '15th', {
+        Rent: true,
+        Internet: true,
+      }),
+    ).toEqual({
+      total: 10000,
+      paid: 10000,
+      remaining: 0,
     });
   });
 });
@@ -193,6 +234,10 @@ describe('daysLeft', () => {
 
   it('never returns negative days', () => {
     expect(daysLeft('2026-12-20', '2026-12-15')).toBe(0);
+  });
+
+  it('calculates days across a year boundary', () => {
+    expect(daysLeft('2026-12-31', '2027-01-15')).toBe(15);
   });
 });
 
