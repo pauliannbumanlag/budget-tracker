@@ -23,11 +23,7 @@ export function availableFunds(ledger: LedgerEntry[]): number {
   return roundMoney(total);
 }
 
-export function cutoffTotals(
-  bills: Bill[],
-  cutoff: Cutoff,
-  paid: Record<string, boolean>,
-) {
+export function cutoffTotals(bills: Bill[], cutoff: Cutoff, paid: Record<string, boolean>) {
   const selectedBills = billsForCutoff(bills, cutoff);
 
   const total = roundMoney(
